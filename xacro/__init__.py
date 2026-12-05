@@ -973,7 +973,7 @@ def eval_all(node, macros, symbols):
                 if not name:
                     raise XacroException("xacro:attribute: empty name")
 
-                node.parentNode.setAttribute(name, value)
+                node.parentNode.setAttribute(name, str(value))
                 replace_node(node, by=None)
 
             elif node.tagName in ['xacro:if', 'xacro:unless']:
