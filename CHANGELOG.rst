@@ -2,6 +2,13 @@
 Changelog for package xacro
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+2.1.2 (2026-12-05)
+------------------
+* Convert xacro:attribute values to strings (`#385 <https://github.com/ros/xacro/issues/385>`_)
+* Allow dynamic arg names: $(arg ${name}_arg)
+* Fix substitution args: split command on any whitespace (`#380 <https://github.com/ros/xacro/issues/380>`_)
+* Contributors: Aarav Gupta, Marcel, Martin Pecka, Robert Haschke, Ying-Chun Lee
+
 2.1.1 (2025-08-28)
 ------------------
 * Handle str and pathlib.Path args for process_file()
