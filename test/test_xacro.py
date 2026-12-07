@@ -551,6 +551,11 @@ class TestXacro(TestXacroCommentsIgnored):
   <xacro:foo factor="2"/><a foo="${foo}"/></a>'''
         self.assert_matches(self.quick_xacro(src), '''<a><a foo="42"/></a>''')
 
+    def test_property_scope_parent_at_global_scope(self):
+        src = '''<a xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="foo" value="42" scope="parent"/></a>'''
+        self.assert_matches(self.quick_xacro(src), '<a/>')
+
     def test_property_scope_global(self):
         src = '''<a xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:macro name="foo" params="factor">
