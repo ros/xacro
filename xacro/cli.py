@@ -80,7 +80,7 @@ def load_mappings(argv):
         if REMAP in arg:
             try:
                 src, dst = [x.strip() for x in arg.split(REMAP)]
-                if src and dst:
+                if src:  # allow empty values, e.g. foo:=
                     if len(src) > 1 and src[0] == '_' and src[1] != '_':
                         # ignore parameter assignment mappings
                         pass
