@@ -1738,6 +1738,20 @@ ${u'🍔' * how_many}
   ${p}</a>'''
         self.assert_matches(self.quick_xacro(src), '<a>2nd</a>')
 
+    def test_process_deps_not_accumulated(self):
+        tmp_dir_name = tempfile.mkdtemp()
+        try:
+            for name in ['inc1', 'inc2']:
+                with open(os.path.join(tmp_dir_name, name + '.xacro'), 'w') as f:
+                    f.write('<a/>')
+                with open(os.path.join(tmp_dir_name, name + '_main.xacro'), 'w') as f:
+                    f.write('<a xmlns:xacro="http://www.ros.org/wiki/xacro"><xacro:include filename="%s.xacro"/></a>' % name)
+            for name in ['inc1', 'inc2']:
+                deps = xacro.process(os.path.join(tmp_dir_name, name + '_main.xacro'), just_deps=True)
+                self.assertEqual(deps, os.path.join(tmp_dir_name, name + '.xacro'))
+        finally:
+            shutil.rmtree(tmp_dir_name)
+
     def test_process_file_types(self):
         # Test that checks process_file method with different path types
         # os.path
