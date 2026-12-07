@@ -1113,6 +1113,25 @@ class TestXacro(TestXacroCommentsIgnored):
 <a xmlns:xacro="http://www.ros.org/wiki/xacro">
 <xacro:arg name="foo" default=""/>$(arg foo)</a>'''), '''<a/>''')
 
+    def test_arg_defaults_dont_leak_into_mappings(self):
+        src = '''<a xmlns:xacro="http://www.ros.org/wiki/xacro">
+<xacro:arg name="foo" default="{}"/>$(arg foo)</a>'''
+        mappings = {}
+        self.assert_matches(self.quick_xacro(src.format('first'), mappings=mappings), '<a>first</a>')
+        self.assertEqual(mappings, {})
+        self.assert_matches(self.quick_xacro(src.format('second'), mappings=mappings), '<a>second</a>')
+
+        # process() uses a default argument for mappings, which must not be shared between calls
+        tmp_dir_name = tempfile.mkdtemp()
+        try:
+            for value in ['first', 'second']:
+                path = os.path.join(tmp_dir_name, value + '.xacro')
+                with open(path, 'w') as f:
+                    f.write(src.format(value))
+                self.assert_matches(xacro.process(path), '<a>%s</a>' % value)
+        finally:
+            shutil.rmtree(tmp_dir_name)
+
     def test_arg_function(self):
         self.assert_matches(self.quick_xacro('''
 <a xmlns:xacro="http://www.ros.org/wiki/xacro">

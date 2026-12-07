@@ -1047,7 +1047,8 @@ def process_doc(doc, mappings=None, **kwargs):
     verbosity = kwargs.get('verbosity', verbosity)
 
     # set substitution args
-    substitution_args_context['arg'] = {} if mappings is None else mappings
+    # copy mappings to not modify the caller's dict (nor process()'s shared default argument)
+    substitution_args_context['arg'] = {} if mappings is None else dict(mappings)
 
     # if not yet defined: initialize filestack
     if not filestack:
