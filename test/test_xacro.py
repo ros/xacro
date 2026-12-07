@@ -612,6 +612,10 @@ class TestXacro(TestXacroCommentsIgnored):
         src = '''<a b="$" c="text $" d="text $ text"/>'''
         self.assert_matches(self.quick_xacro(src), src)
 
+    def test_multiple_dollar_signs(self):
+        src = '''<a b="$$" c="text $$" d="$$5" e="text $$$ text"/>'''
+        self.assert_matches(self.quick_xacro(src), src)
+
     def test_multiple_insert_blocks(self):
         self.assert_matches(self.quick_xacro('''<a xmlns:xacro="http://www.ros.org/wiki/xacro">
 <xacro:macro name="foo" params="*block">

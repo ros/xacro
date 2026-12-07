@@ -706,7 +706,7 @@ def grab_property(elt, table):
 LEXER = QuickLexer(DOLLAR_DOLLAR_BRACE=r"^\$\$+(\{|\()",  # multiple $ in a row, followed by { or (
                    EXPR=r"^\$\{[^\}]*\}",        # stuff starting with ${
                    EXTENSION=r"^\$\([^\)]*\)",   # stuff starting with $(
-                   TEXT=r"[^$]+|\$[^{($]+|\$$")  # any text w/o $  or  $ following any chars except {($  or  single $
+                   TEXT=r"[^$]+|\$+[^{($]+|\$+$")  # any text w/o $  or  $'s following any chars except {($  or  trailing $'s
 
 
 # evaluate text and return typed value
