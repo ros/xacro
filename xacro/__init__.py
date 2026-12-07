@@ -299,12 +299,14 @@ def eval_extension(s):
         # current working directory, identical to os.getcwd()
         return os.path.abspath(root_dir)
     try:
-        from .substitution_args import resolve_args, ArgException
+        from .substitution_args import resolve_args, ArgException, SubstitutionException
         return resolve_args(s, context=substitution_args_context)
     except ImportError as e:
         raise XacroException("substitution args not supported: ", exc=e)
     except ArgException as e:
         raise XacroException("Undefined substitution argument", exc=e)
+    except SubstitutionException as e:
+        raise XacroException("Invalid substitution argument:", exc=e)
     except Exception as e:
         raise XacroException(f"{type(e)}: {e}", exc=e)
 

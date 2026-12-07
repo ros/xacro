@@ -333,6 +333,8 @@ def _resolve_args(arg_str, context, commands):
     resolved = arg_str
     for a in _collect_args(arg_str):
         splits = [s for s in a.split() if s]
+        if not splits:
+            raise SubstitutionException('Empty substitution arg [$(%s)]' % a)
         if splits[0] not in valid:
             raise SubstitutionException('Unknown substitution command [%s]. '
                                         'Valid commands are %s' % (a, valid))

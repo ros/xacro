@@ -1322,6 +1322,11 @@ $(arg ${name}_arg)</a>''', cli=['foo_arg:=test']), '<a>test</a>')
         res = '''<a>%s</a>'''
         self.assert_matches(self.quick_xacro(src, ['var:=xacro']), res % (2 * 'xacro'))
 
+    def test_empty_extension(self):
+        with self.assertRaises(xacro.XacroException) as cm:
+            self.quick_xacro('<a b="$( )"/>')
+        self.assertIn('Empty substitution arg', str(cm.exception))
+
     def test_expression_in_extension(self):
         src = '''<a xmlns:xacro="http://www.ros.org/wiki/xacro">$(arg ${'v'+'ar'})</a>'''
         res = '''<a>%s</a>'''
