@@ -526,6 +526,11 @@ class TestXacro(TestXacroCommentsIgnored):
   <xacro:foo lst="${[1,2,3]}"/></a>'''
         self.assert_matches(self.quick_xacro(src), '''<a>3</a>''')
 
+    def test_macro_params_whitespace_only(self):
+        src = '''<a xmlns:xacro="http://www.ros.org/wiki/xacro">
+<xacro:macro name="foo" params=" "><b/></xacro:macro><xacro:foo/></a>'''
+        self.assert_matches(self.quick_xacro(src), '<a><b/></a>')
+
     def test_macro_params_escaped_string(self):
         src = '''<a xmlns:xacro="http://www.ros.org/wiki/xacro">
     <xacro:macro name="foo" params="a='1 -2' c=3"><bar a="${a}" c="${c}"/></xacro:macro>

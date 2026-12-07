@@ -624,7 +624,7 @@ def grab_macro(elt, macros):
     # parse params and their defaults
     macro.params = []
     macro.defaultmap = {}
-    while params:
+    while params and not params.isspace():
         param, value, params = parse_macro_arg(params)
         macro.params.append(param)
         if value is not None:
