@@ -1108,6 +1108,11 @@ class TestXacro(TestXacroCommentsIgnored):
 </a>
 ''')
 
+    def test_cli_empty_arg_value(self):
+        src = '''<a xmlns:xacro="http://www.ros.org/wiki/xacro">
+<xacro:arg name="foo" default="bar"/>$(arg foo)</a>'''
+        self.assert_matches(self.quick_xacro(src, cli=['foo:=']), '<a/>')
+
     def test_default_arg_empty(self):
         self.assert_matches(self.quick_xacro('''
 <a xmlns:xacro="http://www.ros.org/wiki/xacro">
