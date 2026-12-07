@@ -1502,6 +1502,19 @@ included from: string
             self.assert_matches(self.quick_xacro(src, cli=['type:=%s' % i]),
                                 res.format(tag=i))
 
+    def test_yaml_support_root_dir(self):
+        tmp_dir_name = tempfile.mkdtemp()
+        old_root_dir = xacro.root_dir
+        try:
+            with open(os.path.join(tmp_dir_name, 'data.yaml'), 'w') as f:
+                f.write('value: 42\n')
+            xacro.root_dir = tmp_dir_name
+            src = '''<a xmlns:xacro="http://www.ros.org/wiki/xacro">${xacro.load_yaml('data.yaml').value}</a>'''
+            self.assert_matches(self.quick_xacro(src), '<a>42</a>')
+        finally:
+            xacro.root_dir = old_root_dir
+            shutil.rmtree(tmp_dir_name)
+
     def test_yaml_support_dotted(self):
         src = '''
 <a xmlns:xacro="http://www.ros.org/wiki/xacro">
