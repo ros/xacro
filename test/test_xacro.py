@@ -739,6 +739,13 @@ class TestXacro(TestXacroCommentsIgnored):
     <b />
 </robot>''')
 
+    def test_float_literal_if_statement(self):
+        self.assert_matches(self.quick_xacro('''<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:if value="0.0"><a/></xacro:if>
+  <xacro:if value="1.0"><b/></xacro:if>
+  <xacro:unless value="0.0"><c/></xacro:unless>
+</robot>'''), '<robot><b/><c/></robot>')
+
     def test_invalid_if_statement(self):
         self.assertRaises(xacro.XacroException,
                           self.quick_xacro,

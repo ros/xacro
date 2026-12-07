@@ -872,7 +872,7 @@ def get_boolean_value(value, condition):
             elif value == 'false' or value == 'False':
                 return False
             else:
-                return bool(int(value))
+                return bool(float(value))
         else:
             return bool(value)
     except Exception:
