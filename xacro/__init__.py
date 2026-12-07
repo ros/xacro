@@ -140,7 +140,7 @@ def load_yaml(filename):
         raise XacroException("yaml support not available; install python-yaml")
 
     filename = abs_filename_spec(filename)
-    f = open(filename)
+    f = open(os.path.join(root_dir, filename))
     filestack.append(filename)
     try:
         return YamlListWrapper.wrap(yaml.safe_load(f))
