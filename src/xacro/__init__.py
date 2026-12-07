@@ -676,7 +676,7 @@ def grab_property(elt, table):
         target_table = table.top()
         lazy_eval = False
     elif scope and scope == 'parent':
-        if table.parent is not None:
+        if table.parent is not table.root:
             target_table = table.parent
             lazy_eval = False
             if not isinstance(table, NameSpace):  # in macro scope
