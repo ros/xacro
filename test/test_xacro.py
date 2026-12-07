@@ -1118,6 +1118,11 @@ class TestXacro(TestXacroCommentsIgnored):
 <a xmlns:xacro="http://www.ros.org/wiki/xacro">
 <xacro:arg name="foo" default="bar"/>${xacro.arg('foo')}</a>'''), '<a>bar</a>')
 
+    def test_cli_invalid_remapping(self):
+        with self.assertRaises(SystemExit) as cm:
+            xacro.cli.process_args(['foo.xacro', 'a:=b:=c'])
+        self.assertEqual(cm.exception.code, 2)
+
     def test_dynamic_arg_default(self):
         self.assert_matches(self.quick_xacro('''
 <a xmlns:xacro="http://www.ros.org/wiki/xacro">

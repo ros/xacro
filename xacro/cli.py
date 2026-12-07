@@ -125,6 +125,8 @@ def process_args(argv, require_input=True):
         warning(e)
         mappings = {}
         filtered_args = argv
+    except RuntimeError as e:
+        parser.error(str(e).strip())
 
     parser.set_defaults(just_deps=False, verbosity=1)
     (options, pos_args) = parser.parse_args(filtered_args)
