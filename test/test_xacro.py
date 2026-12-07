@@ -1695,6 +1695,19 @@ ${u'🍔' * how_many}
         input_path = os.path.join(test_dir, 'emoji.xacro')
         self.assert_matches(xacro.process(input_path), '<robot>🍔</robot>')
 
+    def test_process_restores_stdout_on_error(self):
+        tmp_dir_name = tempfile.mkdtemp()
+        try:
+            path = os.path.join(tmp_dir_name, 'broken.xacro')
+            with open(path, 'w') as f:
+                f.write('<a xmlns:xacro="http://www.ros.org/wiki/xacro"><xacro:if value="nonsense"/></a>')
+            stdout = sys.stdout
+            with self.assertRaises(SystemExit):
+                xacro.process(path, verbosity=0)
+            self.assertIs(sys.stdout, stdout)
+        finally:
+            shutil.rmtree(tmp_dir_name)
+
     def test_invalid_syntax(self):
         self.assertRaises(xacro.XacroException, self.quick_xacro, '<a>a${</a>')
         self.assertRaises(xacro.XacroException, self.quick_xacro, '<a>${b</a>')

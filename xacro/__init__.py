@@ -1179,11 +1179,12 @@ def process(input_file_name, just_deps=False, xacro_ns=True, verbosity=1, mappin
     """Function to be used from python code, returning the processed XML"""
     from io import StringIO
     old, sys.stdout = sys.stdout, StringIO()  # temporarily replace sys.stdout with StringIO()
-    _process(input_file_name, dict(output=None, just_deps=just_deps, xacro_ns=xacro_ns, verbosity=verbosity, mappings=mappings))
-    sys.stdout.seek(0)
-    result = sys.stdout.read()
-    sys.stdout = old  # restore sys.stdout
-    return result
+    try:
+        _process(input_file_name, dict(output=None, just_deps=just_deps, xacro_ns=xacro_ns, verbosity=verbosity, mappings=mappings))
+        sys.stdout.seek(0)
+        return sys.stdout.read()
+    finally:
+        sys.stdout = old  # restore sys.stdout, also if processing failed
 
 
 def main():
