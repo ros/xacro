@@ -867,7 +867,10 @@ def get_boolean_value(value, condition):
             elif value == 'false' or value == 'False':
                 return False
             else:
-                return bool(int(value))
+                try:
+                    return bool(int(value))
+                except ValueError:
+                    return bool(float(value))  # also accept float literals like "1.0"
         else:
             return bool(value)
     except Exception:
