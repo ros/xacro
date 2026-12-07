@@ -1107,6 +1107,8 @@ def process_file(input_file_name, **kwargs):
     """main processing pipeline"""
     # initialize file stack for error-reporting
     init_stacks(input_file_name)
+    # forget dependencies collected by a previous run
+    del all_includes[:]
     # parse the document into a xml.dom tree
     doc = parse(None, input_file_name)
     # perform macro replacement
@@ -1166,7 +1168,7 @@ def _process(input_file_name, opts):
             sys.exit(2)  # gracefully exit with error condition
 
     if opts['just_deps']:  # only output list of dependencies
-        out.write(' '.join(set(all_includes)))
+        out.write(' '.join(dict.fromkeys(all_includes)))  # unique, but keep order
     else:  # write XML output
         out.write(doc.toprettyxml(indent='  '))
 
