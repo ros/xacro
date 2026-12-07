@@ -492,6 +492,20 @@ class TestXacro(TestXacroCommentsIgnored):
         res = '''<a><tag mass="2.5" count="6"/></a>'''
         self.assert_matches(self.quick_xacro(src), res)
 
+    def test_xacro_element_attribute_invalid_names(self):
+        for body in ['<xacro:element xacro:name="${1}"/>',
+                     '<xacro:element xacro:name="a b"/>',
+                     '<xacro:element xacro:name="a&lt;b"/>',
+                     '<b><xacro:attribute name="${1}" value="v"/></b>',
+                     '<b><xacro:attribute name="a b" value="v"/></b>']:
+            with self.assertRaises(xacro.XacroException):
+                self.quick_xacro('<a xmlns:xacro="http://www.ros.org/wiki/xacro">%s</a>' % body)
+
+    def test_xacro_element_attribute_non_string_names(self):
+        src = '''<a xmlns:xacro="http://www.ros.org/wiki/xacro">
+<xacro:element xacro:name="${True}"><xacro:attribute name="${False}" value="1"/></xacro:element></a>'''
+        self.assert_matches(self.quick_xacro(src), '<a><True False="1"/></a>')
+
     def test_inorder_processing(self):
         src = '''
 <xml xmlns:xacro="http://www.ros.org/wiki/xacro">
