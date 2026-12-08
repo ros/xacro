@@ -1047,7 +1047,7 @@ def process_doc(doc, mappings=None, **kwargs):
     verbosity = kwargs.get('verbosity', verbosity)
 
     # set substitution args
-    substitution_args_context['arg'] = {} if mappings is None else mappings
+    substitution_args_context['arg'] = {} if mappings is None else dict(mappings)
 
     # if not yet defined: initialize filestack
     if not filestack:
@@ -1175,7 +1175,7 @@ def _process(input_file_name, opts):
         out.close()
 
 
-def process(input_file_name, just_deps=False, xacro_ns=True, verbosity=1, mappings={}):
+def process(input_file_name, just_deps=False, xacro_ns=True, verbosity=1, mappings=None):
     """Function to be used from python code, returning the processed XML"""
     from io import StringIO
     old, sys.stdout = sys.stdout, StringIO()  # temporarily replace sys.stdout with StringIO()
