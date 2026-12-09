@@ -571,6 +571,14 @@ def is_valid_name(name):
     return False
 
 
+_re_xml_name = re.compile(r'(?:[^\W\d]|:)[\w.:-]*')
+
+
+def is_valid_xml_name(name):
+    """Checks whether name is a valid XML element or attribute name"""
+    return _re_xml_name.fullmatch(name) is not None
+
+
 default_value = r'''\$\{.*?\}|\$\(.*?\)|(?:'.*?'|\".*?\"|[^\s'\"]+)+|'''
 re_macro_arg = re.compile(r'^\s*([^\s:=]+?)\s*:?=\s*(\^\|?)?(' + default_value + r')(?:\s+|$)(.*)')
 #                          space(   param )(   :=  )(  ^|  )(        default      )( space )(rest)
@@ -621,7 +629,7 @@ def grab_macro(elt, macros):
     # parse params and their defaults
     macro.params = []
     macro.defaultmap = {}
-    while params:
+    while params and not params.isspace():
         param, value, params = parse_macro_arg(params)
         macro.params.append(param)
         if value is not None:
@@ -673,7 +681,7 @@ def grab_property(elt, table):
         target_table = table.top()
         lazy_eval = False
     elif scope and scope == 'parent':
-        if table.parent is not None:
+        if table.parent is not table.root:
             target_table = table.parent
             lazy_eval = False
             if not isinstance(table, NameSpace):  # in macro scope
@@ -695,7 +703,7 @@ def grab_property(elt, table):
 LEXER = QuickLexer(DOLLAR_DOLLAR_BRACE=r"^\$\$+(\{|\()",  # multiple $ in a row, followed by { or (
                    EXPR=r"^\$\{[^\}]*\}",        # stuff starting with ${
                    EXTENSION=r"^\$\([^\)]*\)",   # stuff starting with $(
-                   TEXT=r"[^$]+|\$[^{($]+|\$$")  # any text w/o $  or  $ following any chars except {($  or  single $
+                   TEXT=r"[^$]+|\$+[^{($]+|\$+$")  # any text w/o $  or  $'s following any chars except {($  or  trailing $'s
 
 
 # evaluate text and return typed value
@@ -869,7 +877,7 @@ def get_boolean_value(value, condition):
             elif value == 'false' or value == 'False':
                 return False
             else:
-                return bool(int(value))
+                return bool(float(value))
         else:
             return bool(value)
     except Exception:
@@ -962,20 +970,24 @@ def eval_all(node, macros, symbols):
                 replace_node(node, by=None)
 
             elif node.tagName == 'xacro:element':
-                name = eval_text(*reqd_attrs(node, ['xacro:name']), symbols=symbols)
+                name = str(eval_text(*reqd_attrs(node, ['xacro:name']), symbols=symbols))
                 if not name:
                     raise XacroException("xacro:element: empty name")
+                if not is_valid_xml_name(name):
+                    raise XacroException("xacro:element: invalid element name: %s" % name)
 
                 node.removeAttribute('xacro:name')
                 node.nodeName = node.tagName = name
                 continue  # re-process the node with new tagName
 
             elif node.tagName == 'xacro:attribute':
-                name, value = [eval_text(a, symbols) for a in reqd_attrs(node, ['name', 'value'])]
+                name, value = [str(eval_text(a, symbols)) for a in reqd_attrs(node, ['name', 'value'])]
                 if not name:
                     raise XacroException("xacro:attribute: empty name")
+                if not is_valid_xml_name(name):
+                    raise XacroException("xacro:attribute: invalid attribute name: %s" % name)
 
-                node.parentNode.setAttribute(name, str(value))
+                node.parentNode.setAttribute(name, value)
                 replace_node(node, by=None)
 
             elif node.tagName in ['xacro:if', 'xacro:unless']:

@@ -492,6 +492,20 @@ class TestXacro(TestXacroCommentsIgnored):
         res = '''<a><tag mass="2.5" count="6"/></a>'''
         self.assert_matches(self.quick_xacro(src), res)
 
+    def test_xacro_element_attribute_invalid_names(self):
+        for body in ['<xacro:element xacro:name="${1}"/>',
+                     '<xacro:element xacro:name="a b"/>',
+                     '<xacro:element xacro:name="a&lt;b"/>',
+                     '<b><xacro:attribute name="${1}" value="v"/></b>',
+                     '<b><xacro:attribute name="a b" value="v"/></b>']:
+            with self.assertRaises(xacro.XacroException):
+                self.quick_xacro('<a xmlns:xacro="http://www.ros.org/wiki/xacro">%s</a>' % body)
+
+    def test_xacro_element_attribute_non_string_names(self):
+        src = '''<a xmlns:xacro="http://www.ros.org/wiki/xacro">
+<xacro:element xacro:name="${True}"><xacro:attribute name="${False}" value="1"/></xacro:element></a>'''
+        self.assert_matches(self.quick_xacro(src), '<a><True False="1"/></a>')
+
     def test_inorder_processing(self):
         src = '''
 <xml xmlns:xacro="http://www.ros.org/wiki/xacro">
@@ -529,6 +543,11 @@ class TestXacro(TestXacroCommentsIgnored):
   <xacro:foo lst="${[1,2,3]}"/></a>'''
         self.assert_matches(self.quick_xacro(src), '''<a>3</a>''')
 
+    def test_macro_params_whitespace_only(self):
+        src = '''<a xmlns:xacro="http://www.ros.org/wiki/xacro">
+<xacro:macro name="foo" params=" "><b/></xacro:macro><xacro:foo/></a>'''
+        self.assert_matches(self.quick_xacro(src), '<a><b/></a>')
+
     def test_macro_params_escaped_string(self):
         src = '''<a xmlns:xacro="http://www.ros.org/wiki/xacro">
     <xacro:macro name="foo" params="a='1 -2' c=3"><bar a="${a}" c="${c}"/></xacro:macro>
@@ -550,6 +569,11 @@ class TestXacro(TestXacroCommentsIgnored):
   </xacro:macro>
   <xacro:foo factor="2"/><a foo="${foo}"/></a>'''
         self.assert_matches(self.quick_xacro(src), '''<a><a foo="42"/></a>''')
+
+    def test_property_scope_parent_at_global_scope(self):
+        src = '''<a xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="foo" value="42" scope="parent"/></a>'''
+        self.assert_matches(self.quick_xacro(src), '<a/>')
 
     def test_property_scope_global(self):
         src = '''<a xmlns:xacro="http://www.ros.org/wiki/xacro">
@@ -590,6 +614,10 @@ class TestXacro(TestXacroCommentsIgnored):
 
     def test_just_a_dollar_sign(self):
         src = '''<a b="$" c="text $" d="text $ text"/>'''
+        self.assert_matches(self.quick_xacro(src), src)
+
+    def test_multiple_dollar_signs(self):
+        src = '''<a b="$$" c="text $$" d="$$5" e="text $$$ text"/>'''
         self.assert_matches(self.quick_xacro(src), src)
 
     def test_multiple_insert_blocks(self):
@@ -737,6 +765,13 @@ class TestXacro(TestXacroCommentsIgnored):
 <robot>
     <b />
 </robot>''')
+
+    def test_float_literal_if_statement(self):
+        self.assert_matches(self.quick_xacro('''<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:if value="0.0"><a/></xacro:if>
+  <xacro:if value="1.0"><b/></xacro:if>
+  <xacro:unless value="0.0"><c/></xacro:unless>
+</robot>'''), '<robot><b/><c/></robot>')
 
     def test_invalid_if_statement(self):
         self.assertRaises(xacro.XacroException,
