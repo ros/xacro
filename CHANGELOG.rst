@@ -2,6 +2,21 @@
 Changelog for package xacro
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+2.2.0 (2026-12-09)
+------------------
+* Resolve yaml files relative to --root-dir like included files
+* Allow passing empty arg values on the command line
+* Report invalid CLI remappings as usage error instead of a traceback
+* Treat multiple $ not followed by { or ( as plain text
+* Convert names of xacro:element/attribute to str and validate them
+* Ignore whitespace-only macro params
+* Accept float literals like "1.0" as conditions, as documented
+* Warn instead of crashing on scope="parent" at global scope
+* Report empty substitution args $( ) with a proper error
+* Reset list of dependencies for each processed file and keep their order
+* Restore sys.stdout in process() if processing fails
+* Contributors: Robert Haschke, ferponse
+
 2.1.2 (2026-12-05)
 ------------------
 * Convert xacro:attribute values to strings (`#385 <https://github.com/ros/xacro/issues/385>`_)
