@@ -479,8 +479,12 @@ def get_include_files(filename_spec, symbols):
             raise
 
     if re.search('[*[?]+', filename_spec):
-        # Globbing behaviour
-        filenames = sorted(glob.glob(filename_spec))
+        # Resolve under root_dir, but keep relative paths for parse(), nested includes and --deps.
+        if root_dir != os.curdir and not os.path.isabs(filename_spec):
+            pattern = os.path.join(glob.escape(os.fspath(root_dir)), filename_spec)
+            filenames = sorted(os.path.relpath(f, root_dir) for f in glob.glob(pattern))
+        else:
+            filenames = sorted(glob.glob(filename_spec))
         if len(filenames) == 0:
             warning(include_no_matches_msg.format(filename_spec))
     else:
