@@ -689,6 +689,23 @@ class TestXacro(TestXacroCommentsIgnored):
         for pattern in ['*', '?', '[1-2]']:
             self.assert_matches(self.quick_xacro(src.format(glob=pattern)), res)
 
+    def test_include_glob_root_dir(self):
+        with tempfile.TemporaryDirectory(suffix='[root]') as tmp:
+            root = pathlib.Path(tmp)
+            parts = root / 'parts'
+            parts.mkdir()
+            (root / 'robot.xacro').write_text(
+                '<robot xmlns:xacro="http://www.ros.org/wiki/xacro">'
+                '<xacro:include filename="parts/*.xml"/></robot>')
+            for name in ['b', 'a']:
+                (parts / (name + '.xml')).write_text('<robot><link name="%s"/></robot>' % name)
+
+            self.addCleanup(setattr, xacro, 'root_dir', xacro.root_dir)
+            xacro.root_dir = tmp
+            self.assert_matches(xacro.process_file('robot.xacro'),
+                                '<robot><link name="a"/><link name="b"/></robot>')
+            self.assertEqual(xacro.all_includes, [os.path.join('parts', name) for name in ['a.xml', 'b.xml']])
+
     def test_include_nonexistent(self):
         self.assertRaises(xacro.XacroException,
                           self.quick_xacro, '''<a xmlns:xacro="http://www.ros.org/xacro">
