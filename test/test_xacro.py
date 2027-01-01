@@ -706,6 +706,18 @@ class TestXacro(TestXacroCommentsIgnored):
                                 '<robot><link name="a"/><link name="b"/></robot>')
             self.assertEqual(xacro.all_includes, [os.path.join('parts', name) for name in ['a.xml', 'b.xml']])
 
+    def test_missing_input_file(self):
+        # Run in a fresh interpreter: a minidom parse earlier in this process
+        # imports xml.parsers.expat and would hide a missing import in xacro.
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = os.path.join(tmp, 'missing.xacro')
+            env = dict(os.environ, PYTHONPATH=os.pathsep.join(p for p in sys.path if p))
+            result = subprocess.run([sys.executable, '-c', 'import xacro; xacro.main()', missing],
+                                    capture_output=True, text=True, env=env)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('No such file or directory', result.stderr)
+        self.assertNotIn('Traceback', result.stderr)
+
     def test_include_nonexistent(self):
         self.assertRaises(xacro.XacroException,
                           self.quick_xacro, '''<a xmlns:xacro="http://www.ros.org/xacro">
