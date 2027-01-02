@@ -491,10 +491,7 @@ def get_include_files(filename_spec, symbols):
         # Default behaviour
         filenames = [filename_spec]
 
-    for filename in filenames:
-        global all_includes
-        all_includes.append(filename)
-        yield filename
+    yield from filenames
 
 
 def import_xml_namespaces(parent, attributes):
@@ -537,6 +534,7 @@ def process_include(elt, macros, symbols, func):
             # extend filestack
             filestack.append(filename)
             include = parse(None, filename).documentElement
+            all_includes.append(filename)
 
             # recursive call to func
             func(include, ns_macros, ns_symbols)

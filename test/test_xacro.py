@@ -1818,6 +1818,18 @@ ${u'🍔' * how_many}
   ${p}</a>'''
         self.assert_matches(self.quick_xacro(src), '<a>2nd</a>')
 
+    def test_deps_skip_missing_optional_include(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            robot = root / 'robot.xacro'
+            robot.write_text(
+                '<robot xmlns:xacro="http://www.ros.org/wiki/xacro">'
+                '<xacro:include filename="missing.xacro" optional="true"/>'
+                '<xacro:include filename="present.xacro" optional="true"/></robot>')
+            present = root / 'present.xacro'
+            present.write_text('<robot><link name="base"/></robot>')
+            self.assertEqual(xacro.process(robot, just_deps=True), str(present))
+
     def test_process_deps_not_accumulated(self):
         tmp_dir_name = tempfile.mkdtemp()
         try:
